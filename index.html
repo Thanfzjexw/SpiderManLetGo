@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thiệp Mời Kỷ Yếu </title>
+
+  <!-- Tải Google Fonts hỗ trợ tiếng Việt thanh lịch -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Dancing+Script:wght@600;700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================
+       1. BIẾN MÀU SẮC & THIẾT LẬP CHUNG
+       ===================================================== */
+    :root {
+      --bg-cream: #f4efe3;
+      --paper-cream: #fdf8ed;
+      --paper-line: #e2d5bc;
+      --spider-red: #b91c1c;
+      --spider-red-bright: #e11d48;
+      --spider-blue: #1d4ed8;
+      --spider-dark: #18181b;
+      --ink-color: #2c221e;
+      --glow-red: rgba(225, 29, 72, 0.28);
+      --glow-blue: rgba(29, 78, 216, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      color: var(--ink-color);
+      background-color: var(--bg-cream);
+    }
+
+    /* =====================================================
+       2. NỀN COMIC STRIP COLLAGE (PHONG CÁCH SPIDER-MAN)
+       ===================================================== */
+    .comic-background {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background-color: #f3ede0;
+      /* Họa tiết chấm bi halftone kiểu truyện tranh */
+      background-image:
+        radial-gradient(rgba(24, 24, 27, 0.08) 1.2px, transparent 1.2px),
+        radial-gradient(rgba(185, 28, 28, 0.05) 1.2px, transparent 1.2px);
+      background-size: 16px 16px, 32px 32px;
+      background-position: 0 0, 8px 8px;
+    }
+
+    /* Các ô khung truyện tranh đen trắng ở viền xung quanh */
+    .comic-panel {
+      position: absolute;
+      border: 2.5px solid #18181b;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(24, 24, 27, 0.05),
+          rgba(24, 24, 27, 0.05) 6px,
+          rgba(255, 255, 255, 0.55) 6px,
+          rgba(255, 255, 255, 0.55) 12px
+        );
+      box-shadow: 4px 4px 0 rgba(24, 24, 27, 0.14);
+      opacity: 0.55;
+      transition: transform 0.2s ease-out;
+    }
+
+    .panel-tl { top: -12px; left: -12px; width: 22vw; height: 22vh; min-width: 120px; transform: rotate(-2deg); }
+    .panel-tr { top: -16px; right: -12px; width: 24vw; height: 24vh; min-width: 130px; transform: rotate(2.5deg); }
+    .panel-bl { bottom: -16px; left: -10px; width: 24vw; height: 22vh; min-width: 120px; transform: rotate(2deg); }
+    .panel-br { bottom: -14px; right: -14px; width: 20vw; height: 20vh; min-width: 110px; transform: rotate(-2.5deg); }
+
+    /* Nhãn âm thanh truyện tranh trang trí mờ */
+    .comic-sfx {
+      position: absolute;
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-style: italic;
+      color: #18181b;
+      opacity: 0.09;
+      letter-spacing: 2px;
+      user-select: none;
+    }
+
+    /* Mạng nhện SVG ở các góc */
+    .corner-web {
+      position: absolute;
+      width: clamp(120px, 22vw, 260px);
+      height: clamp(120px, 22vw, 260px);
+      opacity: 0.22;
+      transition: transform 0.25s ease-out;
+    }
+    .web-tl { top: 0; left: 0; }
+    .web-tr { top: 0; right: 0; transform: scaleX(-1); }
+    .web-bl { bottom: 0; left: 0; transform: scaleY(-1); }
+    .web-br { bottom: 0; right: 0; transform: scale(-1, -1); }
+
+    /* Lớp trang trí parallax (nhện nhỏ, ngôi sao, tia sáng) */
+    .parallax-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .floating-icon {
+      position: absolute;
+      user-select: none;
+      will-change: transform, opacity;
+      animation: floatGentle 6s ease-in-out infinite;
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(6deg); }
+    }
+
+    /* Hạt sáng / cánh hoa / trái tim rơi nhẹ */
+    .particle {
+      position: fixed;
+      top: -20px;
+      pointer-events: none;
+      z-index: 2;
+      animation: fallDown linear infinite;
+      opacity: 0.7;
+    }
+
+    @keyframes fallDown {
+      0% {
+        transform: translateY(-20px) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.7; }
+      100% {
+        transform: translateY(105vh) translateX(35px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* =====================================================
+       3. CANVAS PHÁO HOA TOÀN MÀN HÌNH
+       ===================================================== */
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    /* =====================================================
+       4. KHUNG CHÍNH & TẤM THIỆP GIẤY VỞ KẺ NGANG
+       ===================================================== */
+    .app-container {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 110px;
+    }
+
+    /* Thiệp giấy vở kẻ ngang màu kem (#fdf8ed) */
+    .paper-card {
+      position: relative;
+      width: 100%;
+      max-width: 650px;
+      background-color: var(--paper-cream);
+      /* Đường kẻ ngang giống giấy vở học sinh */
+      background-image:
+        linear-gradient(to right, rgba(225, 29, 72, 0.16) 1px, transparent 1px),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 31px,
+          var(--paper-line) 31px,
+          var(--paper-line) 32px
+        );
+      background-size: 100% 100%, 100% 32px;
+      background-position: 34px 0, 0 18px;
+      border-radius: 18px;
+      padding: 36px 32px 32px 48px;
+      border: 2px solid rgba(185, 28, 28, 0.35);
+      /* Viền phát sáng nhẹ màu đỏ/xanh Spider-Man + bóng đổ mềm */
+      box-shadow:
+        0 18px 45px rgba(24, 24, 27, 0.14),
+        0 0 24px var(--glow-red),
+        0 0 42px var(--glow-blue),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Họa tiết nhện trang trí bám góc thiệp */
+    .card-spider-hang {
+      position: absolute;
+      top: -18px;
+      right: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      animation: swingSpider 4.5s ease-in-out infinite;
+      transform-origin: top center;
+    }
+
+    .card-spider-hang::before {
+      content: '';
+      width: 1.5px;
+      height: 28px;
+      background: rgba(24, 24, 27, 0.35);
+    }
+
+    @keyframes swingSpider {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    /* Ẩn/hiện màn hình mượt mà */
+    .screen {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .screen.hidden {
+      display: none !important;
+    }
+
+    .fade-out {
+      opacity: 0 !important;
+      transform: scale(0.95) translateY(-10px) !important;
+      pointer-events: none;
+    }
+
+    .card-enter {
+      animation: cardZoomOpen 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardZoomOpen {
+      0% {
+        opacity: 0;
+        transform: scale(0.88) translateY(22px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* =====================================================
+       5. MÀN HÌNH 1 — KHUNG NHẬP HỌ TÊN
+       ===================================================== */
+    .entry-card {
+      max-width: 520px;
+      text-align: center;
+      padding: 40px 28px 36px;
+      background-position: 28px 0, 0 18px;
+    }
+
+    .spider-emblem {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 10px;
+      filter: drop-shadow(0 4px 10px rgba(185, 28, 28, 0.35));
+      animation: pulseEmblem 2.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseEmblem {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    .entry-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--spider-red);
+      background: rgba(185, 28, 28, 0.08);
+      border: 1px solid rgba(185, 28, 28, 0.25);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .entry-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.7rem, 4vw, 2.2rem);
+      color: var(--spider-dark);
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .entry-subtitle {
+      font-family: 'Patrick Hand', cursive;
+      font-size: 1.15rem;
+      color: #574942;
+      margin-bottom: 24px;
+    }
+
+    .input-group {
+      width: 100%;
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 14px 18px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--spider-dark);
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid #d4c4a8;
+      border-radius: 12px;
+      outline: none;
+      transition: all 0.25s ease;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.03);
+    }
+
+    .name-input::placeholder {
+      color: #9c8f7d;
+    }
+
+    .name-input:focus {
+      border-color: var(--spider-red);
+      box-shadow:
+        0 0 0 4px rgba(185, 28, 28, 0.12),
+        0 0 16px rgba(29, 78, 216, 0.14);
+      background: #fff;
+    }
+
+    .input-helper {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: #6b5b52;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .error-msg {
+      min-height: 22px;
+      margin-top: 6px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--spider-red-bright);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: all 0.25s ease;
+    }
+
+    .error-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Nút bấm phong cách Spider-Man */
+    .btn-primary {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 26px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #b91c1c 0%, #991b1b 52%, #1d4ed8 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow:
+        0 8px 20px rgba(185, 28, 28, 0.28),
+        0 0 14px rgba(29, 78, 216, 0.18);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 12px 26px rgba(185, 28, 28, 0.36),
+        0 0 20px rgba(29, 78, 216, 0.28);
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    /* =====================================================
+       6. MÀN HÌNH 2 — GIAO DIỆN THIỆP MỜI
+       ===================================================== */
+    .invite-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .skip-btn {
+      position: absolute;
+      top: -18px;
+      right: -14px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #6b5b52;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid #d7c7ad;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .skip-btn:hover {
+      color: var(--spider-red);
+      border-color: var(--spider-red);
+      background: #fff;
+    }
+
+    .skip-btn.hidden {
+      display: none;
+    }
+
+    .greeting-name {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.9rem, 5vw, 2.55rem);
+      font-weight: 700;
+      color: #991b1b;
+      text-shadow: 0 0 12px rgba(225, 29, 72, 0.24);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+      margin-top: 6px;
+      line-height: 1.3;
+    }
+
+    .greeting-name.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .divider-line {
+      width: 120px;
+      height: 2px;
+      margin: 12px auto 0;
+      background: linear-gradient(90deg, transparent, var(--spider-red), var(--spider-blue), transparent);
+      opacity: 0.65;
+    }
+
+    /* Nội dung bức thư đánh máy */
+    .letter-body {
+      font-family: 'Patrick Hand', cursive;
+      font-size: clamp(1.16rem, 2.6vw, 1.32rem);
+      line-height: 32px; /* Khớp đúng khoảng cách dòng kẻ giấy vở */
+      color: #2c221e;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+      min-height: 290px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .letter-line {
+      display: block;
+      margin-bottom: 0;
+    }
+
+    /* Làm nổi bật nhẹ nhàng dòng Thời gian & Địa điểm */
+    .highlight-info {
+      color: #991b1b;
+      font-weight: 700;
+      background: linear-gradient(120deg, rgba(185, 28, 28, 0.08) 0%, rgba(29, 78, 216, 0.08) 100%);
+      border-radius: 6px;
+      padding: 0 6px;
+      text-shadow: 0 0 10px rgba(185, 28, 28, 0.14);
+    }
+
+    /* Con trỏ nhấp nháy hiệu ứng đánh máy */
+    .typewriter-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background-color: var(--spider-red);
+      margin-left: 2px;
+      vertical-align: -2px;
+      animation: blinkCursor 0.75s step-end infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Khu vực nút tương tác cuối thiệp */
+    .action-area {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .action-area.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .btn-attend {
+      flex: 1 1 180px;
+      max-width: 230px;
+      padding: 13px 20px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #b91c1c, #1d4ed8);
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(185, 28, 28, 0.25);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-attend:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(185, 28, 28, 0.35);
+    }
+
+    .btn-decline {
+      flex: 1 1 180px;
+      max-width: 230px;
+      padding: 13px 20px;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #4b3f38;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #d5c5ab;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn-decline:hover {
+      transform: translateY(-2px);
+      background: #fff;
+      border-color: #a89578;
+    }
+
+    /* Hộp thông báo phản hồi ấm áp (không giả lập gửi server) */
+    .response-box {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      text-align: center;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 500;
+      line-height: 1.55;
+      display: none;
+      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .response-box.yes {
+      display: block;
+      color: #7f1d1d;
+      background: linear-gradient(135deg, rgba(254, 226, 226, 0.9), rgba(219, 234, 254, 0.9));
+      border: 1.5px solid rgba(185, 28, 28, 0.35);
+      box-shadow: 0 6px 18px rgba(185, 28, 28, 0.14);
+    }
+
+    .response-box.no {
+      display: block;
+      color: #4a3f38;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #d6c7ae;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* =====================================================
+       7. TRÌNH PHÁT NHẠC NỀN — HỘP ĐĨA CD SPIDER-MAN (JEWEL CASE)
+       ===================================================== */
+    .music-widget {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px 8px 8px;
+      background: rgba(24, 24, 27, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.32),
+        0 0 18px rgba(185, 28, 28, 0.25);
+      color: #fff;
+      max-width: calc(100vw - 32px);
+    }
+
+    /* Hộp đĩa CD trong suốt (Jewel Case) */
+    .jewel-case {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.04));
+      border: 1.5px solid rgba(255, 255, 255, 0.52);
+      border-radius: 6px;
+      padding: 3px;
+      box-shadow:
+        inset 0 0 8px rgba(255, 255, 255, 0.25),
+        0 4px 10px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Đĩa CD mặt nạ Spider-Man */
+    .spider-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      animation: spinDisc 7s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .music-widget.playing .spider-disc {
+      animation-play-state: running;
+    }
+
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Khu vực điều khiển nhạc */
+    .music-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 122px;
+    }
+
+    .music-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .music-title {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #f4f4f5;
+      white-space: nowrap;
+    }
+
+    /* Sóng âm animation khi nhạc đang phát */
+    .sound-wave {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .sound-wave span {
+      width: 2.5px;
+      height: 4px;
+      background: #fb7185;
+      border-radius: 2px;
+      transition: height 0.2s ease;
+    }
+
+    .music-widget.playing .sound-wave span:nth-child(1) { animation: waveBar 0.7s ease-in-out infinite 0s; }
+    .music-widget.playing .sound-wave span:nth-child(2) { animation: waveBar 0.7s ease-in-out infinite 0.15s; }
+    .music-widget.playing .sound-wave span:nth-child(3) { animation: waveBar 0.7s ease-in-out infinite 0.3s; }
+
+    @keyframes waveBar {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
+
+    .music-bottom-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .play-toggle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #e11d48, #b91c1c);
+      color: #fff;
+      font-size: 0.72rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .play-toggle:hover {
+      transform: scale(1.08);
+    }
+
+    .volume-slider {
+      width: 82px;
+      height: 4px;
+      accent-color: #e11d48;
+      cursor: pointer;
+    }
+
+    /* =====================================================
+       8. RESPONSIVE CHO ĐIỆN THOẠI & MÁY TÍNH BẢNG
+       ===================================================== */
+    @media (max-width: 600px) {
+      .app-container {
+        padding: 18px 12px 104px;
+      }
+
+      .paper-card {
+        padding: 34px 18px 26px 32px;
+        background-position: 22px 0, 0 18px;
+      }
+
+      .entry-card {
+        padding: 34px 20px 28px;
+      }
+
+      .skip-btn {
+        top: -22px;
+        right: -6px;
+      }
+
+      .music-widget {
+        right: 12px;
+        bottom: 12px;
+        padding: 6px 10px 6px 6px;
+      }
+
+      .jewel-case {
+        width: 48px;
+        height: 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THẺ ÂM THANH NỀN (Đặt file MP3 tại /assets/background-music.mp3) -->
+  <audio id="bgMusic" src="./assets/background-music.mp3" loop preload="auto"></audio>
+  <script>
+  const bgMusic = document.getElementById('bgMusic');
+  bgMusic.volume = 0.35;
+  document.addEventListener('click', () => {
+    bgMusic.play().catch(err => console.log('Audio error:', err));
+  }, { once: true });
+</script>
+
+  <!-- NỀN COMIC STRIP COLLAGE (SPIDER-MAN) -->
+  <div class="comic-background" id="comicBg" aria-hidden="true">
+    <div class="comic-panel panel-tl" data-depth="0.02"></div>
+    <div class="comic-panel panel-tr" data-depth="0.03"></div>
+    <div class="comic-panel panel-bl" data-depth="0.025"></div>
+    <div class="comic-panel panel-br" data-depth="0.02"></div>
+
+    <div class="comic-sfx" style="top: 8%; left: 18%; font-size: 2.4rem; transform: rotate(-12deg);">THWIP!</div>
+    <div class="comic-sfx" style="bottom: 10%; right: 18%; font-size: 2.2rem; transform: rotate(10deg);">YOUTH!</div>
+
+    <!-- Mạng nhện SVG ở 4 góc -->
+    <svg class="corner-web web-tl" viewBox="0 0 200 200" fill="none" stroke="#18181b" stroke-width="1.4">
+      <line x1="0" y1="0" x2="200" y2="0" />
+      <line x1="0" y1="0" x2="185" y2="75" />
+      <line x1="0" y1="0" x2="145" y2="145" />
+      <line x1="0" y1="0" x2="75" y2="185" />
+      <line x1="0" y1="0" x2="0" y2="200" />
+      <path d="M45,0 Q35,18 42,18 Q28,28 32,32 Q18,35 0,45" />
+      <path d="M90,0 Q75,32 82,36 Q60,55 64,64 Q36,75 0,90" />
+      <path d="M135,0 Q112,48 122,52 Q90,82 96,96 Q52,112 0,135" />
+      <path d="M180,0 Q150,64 164,70 Q120,110 128,128 Q70,150 0,180" />
+    </svg>
+    <svg class="corner-web web-tr" viewBox="0 0 200 200" fill="none" stroke="#18181b" stroke-width="1.4">
+      <line x1="0" y1="0" x2="200" y2="0" />
+      <line x1="0" y1="0" x2="185" y2="75" />
+      <line x1="0" y1="0" x2="145" y2="145" />
+      <line x1="0" y1="0" x2="75" y2="185" />
+      <line x1="0" y1="0" x2="0" y2="200" />
+      <path d="M45,0 Q35,18 42,18 Q28,28 32,32 Q18,35 0,45" />
+      <path d="M90,0 Q75,32 82,36 Q60,55 64,64 Q36,75 0,90" />
+      <path d="M135,0 Q112,48 122,52 Q90,82 96,96 Q52,112 0,135" />
+    </svg>
+    <svg class="corner-web web-bl" viewBox="0 0 200 200" fill="none" stroke="#18181b" stroke-width="1.4">
+      <line x1="0" y1="0" x2="200" y2="0" />
+      <line x1="0" y1="0" x2="145" y2="145" />
+      <line x1="0" y1="0" x2="0" y2="200" />
+      <path d="M60,0 Q45,35 42,42 Q35,45 0,60" />
+      <path d="M120,0 Q90,70 84,84 Q70,90 0,120" />
+    </svg>
+    <svg class="corner-web web-br" viewBox="0 0 200 200" fill="none" stroke="#18181b" stroke-width="1.4">
+      <line x1="0" y1="0" x2="200" y2="0" />
+      <line x1="0" y1="0" x2="145" y2="145" />
+      <line x1="0" y1="0" x2="0" y2="200" />
+      <path d="M60,0 Q45,35 42,42 Q35,45 0,60" />
+      <path d="M120,0 Q90,70 84,84 Q70,90 0,120" />
+    </svg>
+  </div>
+
+  <!-- LỚP TRANG TRÍ PARALLAX (NGÔI SAO, NHỆN NHỎ, TIA SÁNG) -->
+  <div class="parallax-layer" id="parallaxLayer" aria-hidden="true">
+    <span class="floating-icon" data-depth="0.04" style="top: 14%; left: 10%; font-size: 1.4rem; color: #b91c1c;">★</span>
+    <span class="floating-icon" data-depth="0.03" style="top: 22%; right: 12%; font-size: 1.1rem; color: #18181b; animation-delay: 1s;">✦</span>
+    <span class="floating-icon" data-depth="0.05" style="bottom: 24%; left: 8%; font-size: 1.2rem; color: #e11d48; animation-delay: 2s;">♥</span>
+    <span class="floating-icon" data-depth="0.035" style="bottom: 28%; right: 10%; font-size: 1.3rem; color: #1d4ed8; animation-delay: 1.5s;">★</span>
+  </div>
+
+  <!-- CANVAS HIỆU ỨNG PHÁO HOA TOÀN MÀN HÌNH -->
+  <canvas id="fireworks-canvas"></canvas>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <main class="app-container">
+
+    <!-- =================================================
+         MÀN HÌNH 1: NHẬP HỌ VÀ TÊN
+         ================================================= -->
+    <section class="screen" id="entry-screen">
+      <div class="paper-card entry-card" id="entry-card">
+        <!-- Con nhện đỏ treo góc thiệp -->
+        <div class="card-spider-hang" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 64 64" fill="#b91c1c">
+            <ellipse cx="32" cy="36" rx="8" ry="12" />
+            <circle cx="32" cy="20" r="6" />
+            <path d="M24 28 L12 18 L6 24 M40 28 L52 18 L58 24 M23 34 L9 32 L4 40 M41 34 L55 32 L60 40 M24 41 L12 46 L8 56 M40 41 L52 46 L56 56" stroke="#b91c1c" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Biểu tượng Spider-Man -->
+        <svg class="spider-emblem" viewBox="0 0 64 64" fill="#b91c1c" aria-hidden="true">
+          <ellipse cx="32" cy="37" rx="8" ry="13" />
+          <circle cx="32" cy="19" r="6" />
+          <path d="M24 26 L12 14 L8 20 M40 26 L52 14 L56 20 M22 33 L8 28 L4 38 M42 33 L56 28 L60 38 M23 41 L11 45 L8 56 M41 41 L53 45 L56 56 M25 46 L17 55 L16 61 M39 46 L47 55 L48 61" stroke="#b91c1c" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+
+        <div class="entry-badge">THIỆP MỜI KỶ YẾU LỚP 12</div>
+        <h1 class="entry-title">Một Lời Mời Đặc Biệt</h1>
+        <p class="entry-subtitle">Cùng lưu giữ khoảnh khắc thanh xuân rực rỡ nhất nhé!</p>
+
+        <div class="input-group">
+          <input
+            type="text"
+            id="guest-name-input"
+            class="name-input"
+            placeholder="Nhập đầy đủ họ và tên của cậu..."
+            autocomplete="name"
+            maxlength="60"
+          />
+          <p class="input-helper">Vui lòng viết đầy đủ họ và tên, viết hoa chữ cái đầu mỗi từ nhé!</p>
+          <p class="error-msg" id="error-msg" role="alert"></p>
+        </div>
+
+        <button type="button" class="btn-primary" id="open-card-btn">
+          <span>MỞ THIỆP MỜI</span>
+          <span aria-hidden="true">✨</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================
+         MÀN HÌNH 2: GIAO DIỆN THIỆP MỜI
+         ================================================= -->
+    <section class="screen hidden" id="invitation-screen">
+      <article class="paper-card" id="invite-card">
+        <div class="card-spider-hang" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 64 64" fill="#b91c1c">
+            <ellipse cx="32" cy="36" rx="8" ry="12" />
+            <circle cx="32" cy="20" r="6" />
+            <path d="M24 28 L12 18 L6 24 M40 28 L52 18 L58 24 M23 34 L9 32 L4 40 M41 34 L55 32 L60 40 M24 41 L12 46 L8 56 M40 41 L52 46 L56 56" stroke="#b91c1c" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <header class="invite-header">
+          <button type="button" class="skip-btn" id="skip-typewriter-btn" title="Hiện toàn bộ nội dung ngay">
+            Bỏ qua hiệu ứng gõ
+          </button>
+          <div class="entry-badge" style="margin-bottom: 4px;">KỶ YẾU 2027</div>
+          <h2 class="greeting-name" id="greeting-name">Thân gửi ...</h2>
+          <div class="divider-line"></div>
+        </header>
+
+        <!-- Nội dung thiệp sẽ được gõ bằng hiệu ứng typewriter -->
+        <div class="letter-body" id="letter-body"></div>
+
+        <!-- Hai nút tương tác cuối thiệp -->
+        <div class="action-area" id="action-area">
+          <button type="button" class="btn-attend" id="btn-attend">Mình sẽ đến</button>
+          <button type="button" class="btn-decline" id="btn-decline">Hẹn dịp khác nha</button>
+        </div>
+
+        <!-- Hộp lời nhắn phản hồi -->
+        <div class="response-box" id="response-box" role="status"></div>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- =================================================
+       TRÌNH PHÁT NHẠC NỀN — HỘP ĐĨA CD SPIDER-MAN (JEWEL CASE)
+       ================================================= -->
+  <aside class="music-widget" id="music-widget" aria-label="Trình phát nhạc nền">
+    <div class="jewel-case" title="Đĩa nhạc Spider-Man">
+      <!-- Đĩa CD vẽ bằng SVG mô phỏng mặt nạ Spider-Man giống ảnh mẫu 2 -->
+      <svg class="spider-disc" viewBox="0 0 120 120">
+        <!-- Nền đỏ đô -->
+        <circle cx="60" cy="60" r="58" fill="#8f1d1d" stroke="#222" stroke-width="2" />
+        <!-- Họa tiết mạng nhện đen -->
+        <g stroke="#1b1b1b" stroke-width="1.6" fill="none" opacity="0.85">
+          <line x1="60" y1="2" x2="60" y2="118" />
+          <line x1="2" y1="60" x2="118" y2="60" />
+          <line x1="18" y1="18" x2="102" y2="102" />
+          <line x1="102" y1="18" x2="18" y2="102" />
+          <circle cx="60" cy="60" r="24" />
+          <circle cx="60" cy="60" r="38" />
+          <circle cx="60" cy="60" r="50" />
+        </g>
+        <!-- Hai mắt trắng lớn của Spider-Man -->
+        <path d="M16 48 Q26 78 48 70 Q42 54 16 48 Z" fill="#f8fafc" stroke="#18181b" stroke-width="2.5" />
+        <path d="M104 48 Q94 78 72 70 Q78 54 104 48 Z" fill="#f8fafc" stroke="#18181b" stroke-width="2.5" />
+        <!-- Lỗ tròn đen ở giữa đĩa CD -->
+        <circle cx="60" cy="60" r="14" fill="#18181b" stroke="#e5e7eb" stroke-width="2.5" />
+        <circle cx="60" cy="60" r="6" fill="#09090b" />
+      </svg>
+    </div>
+
+    <div class="music-controls">
+      <div class="music-top-row">
+        <span class="music-title">Nhạc nền</span>
+        <div class="sound-wave" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="music-bottom-row">
+        <button type="button" class="play-toggle" id="play-toggle" aria-label="Phát hoặc tạm dừng nhạc">
+          ▶
+        </button>
+        <input
+          type="range"
+          id="volume-slider"
+          class="volume-slider"
+          min="0"
+          max="1"
+          step="0.01"
+          value="0.35"
+          aria-label="Điều chỉnh âm lượng"
+        />
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    /* =====================================================
+       1. DỮ LIỆU NỘI DUNG THIỆP MỜI (GIỮ NGUYÊN CHÍNH XÁC)
+       ===================================================== */
+    const LETTER_LINES = [
+      { text: "Chào cậu,", highlight: false },
+      { text: "Khi cậu đọc được dòng chữ này thì chúc cậu có một buổi tối thật vui vẻ và sang ngày hôm sau sẽ gặp nhiều điều may mắn.", highlight: false },
+      { text: "Mình là Văn Thắng aka (Hoàng Tú).", highlight: false },
+      { text: "Mình gửi thiệp này với mong muốn cậu có thể đến chụp ảnh kỷ yếu năm lớp 12 của mình nha.", highlight: false },
+      { text: " Thời gian: Ngày 01/01/2027 lúc 10:15.", highlight: true },
+      { text: " Địa điểm: Trường THPT Lý Thường Kiệt.", highlight: true },
+      { text: "Sự có mặt và tham dự chụp ảnh là một niềm vui to lớn của mình vào ngày hôm đó.", highlight: false },
+      { text: "Mong cậu có thể đến nha!", highlight: false },
+      { text: "Cảm ơn cậu!!", highlight: false }
+    ];
+
+    /* =====================================================
+       2. KHAI BÁO PHẦN TỬ DOM
+       ===================================================== */
+    const entryScreen = document.getElementById('entry-screen');
+    const entryCard = document.getElementById('entry-card');
+    const invitationScreen = document.getElementById('invitation-screen');
+    const inviteCard = document.getElementById('invite-card');
+
+    const nameInput = document.getElementById('guest-name-input');
+    const errorMsg = document.getElementById('error-msg');
+    const openCardBtn = document.getElementById('open-card-btn');
+
+    const greetingNameEl = document.getElementById('greeting-name');
+    const letterBodyEl = document.getElementById('letter-body');
+    const skipBtn = document.getElementById('skip-typewriter-btn');
+    const actionArea = document.getElementById('action-area');
+    const btnAttend = document.getElementById('btn-attend');
+    const btnDecline = document.getElementById('btn-decline');
+    const responseBox = document.getElementById('response-box');
+
+    // Nhạc nền
+    const audioEl = document.getElementById('bg-music');
+    const musicWidget = document.getElementById('music-widget');
+    const playToggleBtn = document.getElementById('play-toggle');
+    const volumeSlider = document.getElementById('volume-slider');
+
+    let isTyping = false;
+    let skipRequested = false;
+    let hasInteractedForAudio = false;
+
+    /* =====================================================
+       3. HÀM CHUẨN HÓA & KIỂM TRA HỌ TÊN (TIẾNG VIỆT)
+       ===================================================== */
+    /**
+     * Loại bỏ khoảng trắng thừa và viết hoa chữ cái đầu mỗi từ (Title Case)
+     * Hỗ trợ đầy đủ ký tự tiếng Việt có dấu.
+     */
+    function normalizeVietnameseName(raw) {
+      const cleaned = raw.trim().replace(/\s+/g, ' ');
+      if (!cleaned) return '';
+      return cleaned
+        .toLocaleLowerCase('vi-VN')
+        .split(' ')
+        .map(word => word.charAt(0).toLocaleUpperCase('vi-VN') + word.slice(1))
+        .join(' ');
+    }
+
+    function showError(message) {
+      errorMsg.textContent = message;
+      errorMsg.classList.add('show');
+    }
+
+    function clearError() {
+      errorMsg.textContent = '';
+      errorMsg.classList.remove('show');
+    }
+
+    /* =====================================================
+       4. QUẢN LÝ NHẠC NỀN (XỬ LÝ AN TOÀN KHI CHƯA CÓ MP3)
+       ===================================================== */
+    audioEl.volume = 0.35; // Mặc định 35%
+
+    function updateMusicUI(isPlaying) {
+      if (isPlaying) {
+        musicWidget.classList.add('playing');
+        playToggleBtn.textContent = '❚❚';
+      } else {
+        musicWidget.classList.remove('playing');
+        playToggleBtn.textContent = '▶';
+      }
+    }
+
+    function safePlayMusic() {
+      try {
+        const playPromise = audioEl.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => updateMusicUI(true))
+            .catch(() => {
+              // Trình duyệt chặn autoplay hoặc chưa có file MP3 -> không báo lỗi khó chịu
+              updateMusicUI(false);
+            });
+        }
+      } catch (err) {
+        updateMusicUI(false);
+      }
+    }
+
+    // Tự động kích hoạt phát nhạc ở lần tương tác đầu tiên
+    function triggerAutoAudio() {
+      if (!hasInteractedForAudio) {
+        hasInteractedForAudio = true;
+        safePlayMusic();
+      }
+    }
+    document.addEventListener('click', triggerAutoAudio, { once: true });
+    document.addEventListener('keydown', triggerAutoAudio, { once: true });
+
+    playToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (audioEl.paused) {
+        safePlayMusic();
+      } else {
+        audioEl.pause();
+        updateMusicUI(false);
+      }
+    });
+
+    volumeSlider.addEventListener('input', (e) => {
+      audioEl.volume = parseFloat(e.target.value);
+    });
+
+    audioEl.addEventListener('error', () => {
+      // Giữ website chạy mượt mà nếu chưa có /assets/background-music.mp3
+      updateMusicUI(false);
+    });
+
+    /* =====================================================
+       5. HIỆU ỨNG PHÁO HOA BẰNG HTML5 CANVAS
+       ===================================================== */
+    const canvas = document.getElementById('fireworks-canvas');
+    const ctx = canvas.getContext('2d');
+    const fwColors = ['#facc15', '#a855f7', '#3b82f6', '#ec4899', '#ffffff'];
+
+    let fwParticles = [];
+    let fwRunning = false;
+    let fwEndTime = 0;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function createFireworkBurst(x, y) {
+      const count = 48 + Math.floor(Math.random() * 24);
+      const baseColor = fwColors[Math.floor(Math.random() * fwColors.length)];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const speed = 2.2 + Math.random() * 5.2;
+        fwParticles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.014 + Math.random() * 0.016,
+          radius: 2 + Math.random() * 2.5,
+          color: Math.random() > 0.28 ? baseColor : fwColors[Math.floor(Math.random() * fwColors.length)]
+        });
+      }
+    }
+
+    function launchFireworks(durationMs = 2600) {
+      fwEndTime = Math.max(fwEndTime, Date.now() + durationMs);
+      // Bắn ngay 2 chùm đầu tiên cho rực rỡ
+      createFireworkBurst(canvas.width * 0.3, canvas.height * 0.35);
+      createFireworkBurst(canvas.width * 0.7, canvas.height * 0.32);
+
+      if (!fwRunning) {
+        fwRunning = true;
+        animateFireworks();
+      }
+    }
+
+    function animateFireworks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Tạo thêm pháo hoa ngẫu nhiên trong thời gian chạy
+      if (Date.now() < fwEndTime && Math.random() < 0.085) {
+        const rx = canvas.width * (0.15 + Math.random() * 0.7);
+        const ry = canvas.height * (0.15 + Math.random() * 0.45);
+        createFireworkBurst(rx, ry);
+      }
+
+      for (let i = fwParticles.length - 1; i >= 0; i--) {
+        const p = fwParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06; // Trọng lực nhẹ
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          fwParticles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = p.color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (fwParticles.length > 0 || Date.now() < fwEndTime) {
+        requestAnimationFrame(animateFireworks);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        fwRunning = false;
+      }
+    }
+
+    /* =====================================================
+       6. HIỆU ỨNG ĐÁNH MÁY (TYPEWRITER EFFECT) CHO THIỆP MỜI
+       ===================================================== */
+    function renderAllLetterImmediately() {
+      letterBodyEl.innerHTML = '';
+      LETTER_LINES.forEach(item => {
+        const span = document.createElement('span');
+        span.className = item.highlight ? 'letter-line highlight-info' : 'letter-line';
+        span.textContent = item.text;
+        letterBodyEl.appendChild(span);
+      });
+      skipBtn.classList.add('hidden');
+      actionArea.classList.add('visible');
+      isTyping = false;
+    }
+
+    function startTypewriter() {
+      isTyping = true;
+      skipRequested = false;
+      letterBodyEl.innerHTML = '';
+      skipBtn.classList.remove('hidden');
+
+      const cursor = document.createElement('span');
+      cursor.className = 'typewriter-cursor';
+
+      let lineIdx = 0;
+      let charIdx = 0;
+      let currentSpan = null;
+
+      function typeStep() {
+        if (skipRequested) {
+          renderAllLetterImmediately();
+          return;
+        }
+
+        if (lineIdx >= LETTER_LINES.length) {
+          cursor.remove();
+          skipBtn.classList.add('hidden');
+          actionArea.classList.add('visible');
+          isTyping = false;
+          return;
+        }
+
+        if (charIdx === 0) {
+          currentSpan = document.createElement('span');
+          currentSpan.className = LETTER_LINES[lineIdx].highlight
+            ? 'letter-line highlight-info'
+            : 'letter-line';
+          letterBodyEl.appendChild(currentSpan);
+        }
+
+        const fullLine = LETTER_LINES[lineIdx].text;
+        currentSpan.textContent += fullLine.charAt(charIdx);
+        currentSpan.appendChild(cursor);
+        charIdx++;
+
+        if (charIdx >= fullLine.length) {
+          lineIdx++;
+          charIdx = 0;
+          setTimeout(typeStep, 220); // Nghỉ nhẹ giữa các dòng
+        } else {
+          setTimeout(typeStep, 28 + Math.random() * 18);
+        }
+      }
+
+      typeStep();
+    }
+
+    skipBtn.addEventListener('click', () => {
+      if (isTyping) {
+        skipRequested = true;
+      }
+    });
+
+    /* =====================================================
+       7. CHUYỂN CẢNH TỪ MÀN HÌNH 1 -> PHÁO HOA -> MÀN HÌNH 2
+       ===================================================== */
+    function handleOpenInvitation() {
+      const normalized = normalizeVietnameseName(nameInput.value);
+
+      if (!normalized) {
+        showError('Cậu chưa nhập họ và tên nè. Hãy nhập tên trước khi mở thiệp nhé!');
+        nameInput.focus();
+        return;
+      }
+
+      const words = normalized.split(' ');
+      if (words.length < 2) {
+        showError('Vui lòng nhập đầy đủ họ và tên (ít nhất 2 từ) nha cậu!');
+        nameInput.focus();
+        return;
+      }
+
+      // Cập nhật lại tên đã chuẩn hóa vào ô nhập
+      nameInput.value = normalized;
+      clearError();
+
+      // Fade-out khung nhập tên & bắn pháo hoa 2.5 giây
+      entryCard.classList.add('fade-out');
+      launchFireworks(2500);
+
+      setTimeout(() => {
+        entryScreen.classList.add('hidden');
+        invitationScreen.classList.remove('hidden');
+        inviteCard.classList.add('card-enter');
+
+        greetingNameEl.textContent = `Thân gửi ${normalized}`;
+        setTimeout(() => {
+          greetingNameEl.classList.add('visible');
+        }, 250);
+
+        setTimeout(() => {
+          startTypewriter();
+        }, 650);
+      }, 2400);
+    }
+
+    openCardBtn.addEventListener('click', handleOpenInvitation);
+    nameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        handleOpenInvitation();
+      }
+    });
+    nameInput.addEventListener('input', clearError);
+
+    /* =====================================================
+       8. XỬ LÝ HAI NÚT TƯƠNG TÁC CUỐI THIỆP
+       ===================================================== */
+    btnAttend.addEventListener('click', () => {
+      launchFireworks(3200);
+      responseBox.className = 'response-box yes';
+      responseBox.textContent = 'Cảm ơn cậu rất nhiều! Hẹn gặp cậu vào ngày hôm đó nha';
+    });
+
+    btnDecline.addEventListener('click', () => {
+      responseBox.className = 'response-box no';
+      responseBox.textContent = 'Không sao đâu nè! Chúc cậu luôn vui vẻ và gặp nhiều may mắn nha!';
+    });
+
+    /* =====================================================
+       9. HIỆU ỨNG PARALLAX NHẸ & HẠT SÁNG / CÁNH HOA RƠI
+       ===================================================== */
+    const parallaxItems = document.querySelectorAll('[data-depth]');
+    window.addEventListener('mousemove', (e) => {
+      const centerX = window.innerWidth / 2;
+      const centerY = window.innerHeight / 2;
+      const offsetX = e.clientX - centerX;
+      const offsetY = e.clientY - centerY;
+
+      parallaxItems.forEach(el => {
+        const depth = parseFloat(el.getAttribute('data-depth'));
+        const moveX = offsetX * depth;
+        const moveY = offsetY * depth;
+        el.style.transform = `translate3d(${moveX}px, ${moveY}px, 0)`;
+      });
+    });
+
+    // Tạo hạt sáng / trái tim nhỏ / cánh hoa rơi nhẹ
+    function createAmbientParticles() {
+      const symbols = ['✦', '•', '♥', '✿', '✧'];
+      const colors = ['#facc15', '#e11d48', '#1d4ed8', '#f472b6', '#ffffff'];
+      const total = 16;
+
+      for (let i = 0; i < total; i++) {
+        const p = document.createElement('span');
+        p.className = 'particle';
+        p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        p.style.left = `${Math.random() * 100}vw`;
+        p.style.fontSize = `${10 + Math.random() * 10}px`;
+        p.style.color = colors[Math.floor(Math.random() * colors.length)];
+        p.style.animationDuration = `${8 + Math.random() * 9}s`;
+        p.style.animationDelay = `${Math.random() * 8}s`;
+        document.body.appendChild(p);
+      }
+    }
+    createAmbientParticles();
+  </script>
+</body>
+</html>
